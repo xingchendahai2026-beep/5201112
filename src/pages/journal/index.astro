@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Journal — 5201112" description="A calendar of everyday notes and reflections." active="journal">
+  <section class="page-heading"><span class="eyebrow">PERSONAL JOURNAL / 04</span><h1 data-en="Days worth remembering." data-zh="值得记录的每一天。">Days worth remembering.</h1><p data-en="A simple calendar for daily notes, small wins, questions and reflections. Select a date to preview its entry." data-zh="用简单的日历记录日常、微小进步、问题和思考。选择日期查看对应记录。">A simple calendar for daily notes, small wins, questions and reflections. Select a date to preview its entry.</p></section>
+  <section class="journal-layout">
+    <div class="calendar-card card">
+      <div class="calendar-head"><button id="prev-month" aria-label="Previous month">←</button><div><h2 id="month-title">November 2026</h2><span>YOUR MONTH AT A GLANCE</span></div><button id="next-month" aria-label="Next month">→</button></div>
+      <div class="weekdays"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+      <div class="calendar-grid" id="calendar-grid"></div>
+      <div class="calendar-legend"><span><i></i> Sample entry</span><span>Click a date to explore</span></div>
+    </div>
+    <aside class="entry-card card"><span class="section-label">DAILY ENTRY</span><div class="entry-date" id="entry-date">NOV 30, 2026</div><h2 id="entry-title">A new chapter begins.</h2><p id="entry-content">Today is a good day to build the foundation. Start with a clear structure, keep the first version simple, and improve one part at a time.</p><div class="entry-meta"><span>✦</span><span id="entry-category">Building · Reflection</span></div><div class="entry-note">Sample journal content for layout preview. Your real entries can be added later.</div></aside>
+  </section>
+</BaseLayout>
+<script>
+const grid = document.querySelector('#calendar-grid');
+const title = document.querySelector('#month-title');
+const entryDate = document.querySelector('#entry-date');
+const entryTitle = document.querySelector('#entry-title');
+const entryContent = document.querySelector('#entry-content');
+const entryCategory = document.querySelector('#entry-category');
+let shown = new Date(2026, 10, 1);
+const samples = {
+  '2026-11-03':['A small idea takes shape.','Collected a few ideas for the website and started turning them into a practical plan.','Planning · Ideas'],
+  '2026-11-12':['Learning by building.','A reminder that the fastest way to understand a new tool is to build a small thing with it.','Learning · Practice'],
+  '2026-11-21':['Organizing the knowledge base.','整理笔记、图片和资料，让以后查找与复用更容易。','Notes · Organization'],
+  '2026-11-28':['The website is taking shape.','Set up the project structure and prepared the first pages for tools and learning notes.','Website · Development'],
+  '2026-11-30':['A new chapter begins.','Today is a good day to build the foundation. Start with a clear structure, keep the first version simple, and improve one part at a time.','Building · Reflection']
+};
+function selectDay(date){
+  const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  const data = samples[key] || ['A day in progress.','No entry has been added for this date yet. This space is ready for a note, a thought or a small discovery.','No entry'];
+  entryDate.textContent = date.toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase();
+  entryTitle.textContent = data[0]; entryContent.textContent = data[1]; entryCategory.textContent = data[2];
+  grid.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.date===key));
+}
+function render(){
+  title.textContent = shown.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  grid.innerHTML='';
+  const year=shown.getFullYear(), month=shown.getMonth();
+  const first=new Date(year,month,1);
+  const offset=(first.getDay()+6)%7;
+  const days=new Date(year,month+1,0).getDate();
+  for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.className='calendar-empty';grid.appendChild(blank);}
+  for(let d=1;d<=days;d++){
+    const date=new Date(year,month,d);
+    const key=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const btn=document.createElement('button');btn.type='button';btn.textContent=d;btn.dataset.date=key;
+    if(samples[key])btn.classList.add('has-entry');
+    btn.addEventListener('click',()=>selectDay(date));grid.appendChild(btn);
+  }
+  selectDay(new Date(year,month,Math.min(30,days)));
+}
+document.querySelector('#prev-month').addEventListener('click',()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);render();});
+document.querySelector('#next-month').addEventListener('click',()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();});
+render();
+</script>
+<style>
+.journal-layout{display:grid;grid-template-columns:1.35fr .85fr;gap:20px}.calendar-card{padding:25px}.calendar-head{display:flex;align-items:center;justify-content:space-between;text-align:center;margin-bottom:25px}.calendar-head button{width:34px;height:34px;border:1px solid var(--line);background:white;border-radius:9px;color:#647087;font-size:17px;cursor:pointer}.calendar-head h2{font:700 19px Manrope;margin:0 0 5px}.calendar-head span{font-size:8px;letter-spacing:1.3px;color:#9aa3b2}.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.weekdays span{text-align:center;font-size:8px;letter-spacing:.8px;color:#9aa3b2;font-weight:700;padding-bottom:10px}.calendar-grid button,.calendar-empty{height:44px;display:grid;place-items:center;border:0;background:transparent;border-radius:10px;font:500 12px "DM Sans";color:#4f5c70;position:relative}.calendar-grid button{cursor:pointer}.calendar-grid button:hover{background:#f0f3f8}.calendar-grid button.has-entry:after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:#4268ed}.calendar-grid button.selected{background:#eaf0ff;color:#315efb;font-weight:700}.calendar-grid button.selected:after{background:#315efb}.calendar-legend{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;margin-top:18px;font-size:9px;color:#9aa3b2}.calendar-legend i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#4268ed;margin-right:5px;vertical-align:middle}.entry-card{padding:26px;min-height:300px;background:#fffdf8;border-color:#f0eadc}.entry-date{font:700 10px Manrope;letter-spacing:1.4px;color:#bd8b37;margin-top:28px}.entry-card h2{font:700 22px/1.25 Manrope;margin:12px 0}.entry-card>p{font-size:12px;line-height:1.9;color:#687386}.entry-meta{display:flex;align-items:center;gap:8px;color:#9a7c48;font-size:10px;margin-top:22px}.entry-note{border-top:1px solid #eee5d4;margin-top:25px;padding-top:15px;font-size:9px;line-height:1.7;color:#a39883}
+@media(max-width:760px){.journal-layout{grid-template-columns:1fr}.calendar-card{padding:18px}.calendar-grid button,.calendar-empty{height:40px}}
+</style>

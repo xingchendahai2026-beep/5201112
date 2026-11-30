@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Learning — 5201112" description="A wall of topics and ideas worth learning." active="learning">
+  <section class="page-heading"><span class="eyebrow">CURIOSITY BOARD / 02</span><h1 data-en="Things to learn." data-zh="现在要学的东西。">Things to learn.</h1><p data-en="A little wall of questions, topics and ideas. Pick one, follow your curiosity and turn it into something you understand." data-zh="收集想学的问题、主题和灵感。挑选一个方向，顺着好奇心把它变成真正理解的知识。">A little wall of questions, topics and ideas. Pick one, follow your curiosity and turn it into something you understand.</p></section>
+  <div class="board-toolbar"><span class="board-count">A FEW IDEAS TO START WITH</span><button id="shuffle-notes" type="button">↻ Shuffle notes</button></div>
+  <section class="sticky-board" id="sticky-board">
+    <article class="sticky yellow"><span>AI / AUTOMATION</span><h3>How do AI agents actually work?</h3><p>Explore tools, workflows, memory and the difference between an assistant and an agent.</p><small>START WITH THE BASICS ↗</small></article>
+    <article class="sticky blue"><span>WEB / INFRASTRUCTURE</span><h3>How does a website stay online?</h3><p>Understand domains, DNS, hosting, CDNs and the journey from a URL to a web page.</p><small>WEB FUNDAMENTALS ↗</small></article>
+    <article class="sticky pink"><span>JAVA / PROGRAMMING</span><h3>What happens when Java code runs?</h3><p>Follow source code through compilation, bytecode, the JVM and execution.</p><small>JAVA LEARNING ↗</small></article>
+    <article class="sticky green"><span>PYTHON / PRODUCTIVITY</span><h3>Automate one boring task.</h3><p>Try batch renaming, spreadsheet cleanup, image processing or file organization.</p><small>BUILD A SMALL SCRIPT ↗</small></article>
+    <article class="sticky lilac"><span>SEO / CONTENT</span><h3>How do search engines discover pages?</h3><p>Learn crawling, indexing, canonical URLs, sitemaps and useful content.</p><small>SEARCH BASICS ↗</small></article>
+    <article class="sticky orange"><span>LINUX / SYSTEMS</span><h3>Get comfortable with the terminal.</h3><p>Practice paths, files, permissions, processes and a few commands every day.</p><small>COMMAND LINE ↗</small></article>
+    <article class="sticky mint"><span>PROJECT / PRACTICE</span><h3>Build a tiny tool from start to finish.</h3><p>Choose one problem, make a small interface, test it and write down what you learned.</p><small>MAKE SOMETHING USEFUL ↗</small></article>
+    <article class="sticky cream"><span>IDEAS / THINKING</span><h3>Keep a question journal.</h3><p>Write down one question each day. Research it, test an idea and save the answer.</p><small>STAY CURIOUS ↗</small></article>
+  </section>
+  <p class="board-footnote">These are starter prompts, not published lessons. The board will grow as topics are explored.</p>
+</BaseLayout>
+<script>
+const board = document.querySelector('#sticky-board');
+document.querySelector('#shuffle-notes')?.addEventListener('click', () => {
+  const cards = [...board.children];
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  cards.forEach((card, i) => {
+    card.style.setProperty('--tilt', `${((Math.random() * 5) - 2.5).toFixed(1)}deg`);
+    board.appendChild(card);
+  });
+});
+</script>
+<style>
+.board-toolbar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 18px}.board-count{font-size:9px;letter-spacing:1.5px;color:#9aa3b2;font-weight:700}.board-toolbar button{border:1px solid var(--line);background:white;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:700;color:#596579;cursor:pointer}.sticky-board{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;align-items:start}.sticky{min-height:205px;padding:20px 18px 17px;box-shadow:0 9px 18px #24334d12;transform:rotate(var(--tilt,-1deg));transition:transform .2s,box-shadow .2s}.sticky:hover{transform:rotate(0) translateY(-4px);box-shadow:0 15px 25px #24334d1c}.sticky span{font-size:8px;letter-spacing:1.2px;font-weight:700;opacity:.62}.sticky h3{font:700 17px/1.25 Manrope;margin:22px 0 10px;letter-spacing:-.4px}.sticky p{font-size:10px;line-height:1.7;margin:0;opacity:.75}.sticky small{display:block;font-size:8px;letter-spacing:.9px;font-weight:700;margin-top:19px;opacity:.58}.yellow{background:#fff0b8}.blue{background:#dceaff}.pink{background:#f9dce8}.green{background:#dff2d9}.lilac{background:#e9e1fb}.orange{background:#ffe2c8}.mint{background:#d7f0eb}.cream{background:#f1eadb}.board-footnote{font-size:10px;color:#9aa3b2;margin-top:22px}
+@media(max-width:900px){.sticky-board{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.sticky-board{grid-template-columns:repeat(2,1fr);gap:12px}.sticky{min-height:205px;padding:16px 14px}.sticky h3{font-size:15px;margin-top:18px}}
+</style>
