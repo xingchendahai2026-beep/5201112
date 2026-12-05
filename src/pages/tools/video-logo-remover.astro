@@ -15,9 +15,37 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     <div class="privacy-line"><span>●</span><b data-en="Private by design" data-zh="本地处理，保护隐私">Private by design</b><span data-en="Your video is not uploaded to our server." data-zh="视频不会上传到我们的网站服务器。">Your video is not uploaded to our server.</span></div>
   </section>
 
+  
+  <div class="editor-steps">
+    <div class="editor-step">
+      <span>01</span>
+      <b data-en="Upload video" data-zh="上传视频">Upload video</b>
+    </div>
+    <div class="editor-step">
+      <span>02</span>
+      <b data-en="Select logo area" data-zh="选择 Logo 区域">Select logo area</b>
+    </div>
+    <div class="editor-step">
+      <span>03</span>
+      <b data-en="Choose effect" data-zh="选择处理方式">Choose effect</b>
+    </div>
+    <div class="editor-step">
+      <span>04</span>
+      <b data-en="Export video" data-zh="处理视频">Export video</b>
+    </div>
+  </div>
+
   <section class="editor">
+    <!-- 左侧：视频预览 -->
     <div class="editor-main">
-      <div class="panel-heading"><div><span class="step-label">STEP 01</span><h2 data-en="Add your video" data-zh="添加视频">Add your video</h2></div><span class="format-hint">MP4 · MOV · WEBM</span></div>
+      <div class="panel-heading">
+        <div>
+          <span class="step-label">VIDEO PREVIEW</span>
+          <h2 data-en="Preview and select area" data-zh="拖动鼠标选择区域">Drag the mouse to select an area</h2>
+        </div>
+        <span class="format-hint">MP4 · MOV · WEBM</span>
+      </div>
+
       <label class="drop-zone" id="drop-zone" for="video-input">
         <input id="video-input" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" />
         <span class="upload-symbol">↑</span>
@@ -28,67 +56,214 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
       <div class="video-workspace" id="video-workspace" hidden>
         <div class="video-stage" id="video-stage">
-          <video id="source-video" controls playsinline></video>
+
+          <video id="source-video" playsinline></video>
+
           <canvas id="selection-canvas" aria-label="Drag to select the logo area"></canvas>
-          <div class="stage-tip" id="stage-tip" data-en="Drag on the video to select the logo area" data-zh="在视频画面上拖动，选择 Logo 区域">Drag on the video to select the logo area</div>
+          
         </div>
-        <div class="video-meta"><span id="file-name">video.mp4</span><button id="change-video" type="button" data-en="Change video" data-zh="更换视频">Change video</button></div>
+
+        <!-- 独立视频播放控制栏 -->
+        <div class="video-controls" id="video-controls">
+          <button
+            class="video-play-button"
+            id="video-play-toggle"
+            type="button"
+            aria-label="Play video"
+          >▶</button>
+
+          <input
+            class="video-seek"
+            id="video-seek"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            step="0.1"
+            aria-label="Video progress"
+          />
+          <span class="control-readout" id="seek-time">00:00 / 00:00</span>
+
+          <div class="video-volume">
+              <button
+                class="video-volume-button"
+                id="video-volume-toggle"
+                type="button"
+                aria-label="Mute"
+              >🔊</button>
+            </div>
+        </div>
+
+        <div class="video-meta">
+          <span id="file-name">video.mp4</span>
+
+          <div class="replace-video-actions">
+            <span
+              class="replace-video-hint"
+              data-en="Drag a new video onto the preview, or"
+              data-zh="可以将新视频拖到预览区域，或"
+            >Drag a new video onto the preview, or</span>
+
+            <button
+              id="change-video"
+              type="button"
+              data-en="Choose video file"
+              data-zh="选择视频文件"
+            >Choose video file</button>
+          </div>
+        </div>
+
+        
+
       </div>
 
-      <div class="selection-status" id="selection-status"><span class="status-dot"></span><span data-en="No area selected" data-zh="尚未选择处理区域">No area selected</span></div>
-
-      <div class="controls-block">
-        <div class="panel-heading compact"><div><span class="step-label">STEP 02</span><h2 data-en="Choose a method" data-zh="选择处理方式">Choose a method</h2></div></div>
-        <div class="method-grid">
-          <label class="method-option selected"><input type="radio" name="method" value="blur" checked /><span class="method-icon">◌</span><b data-en="Blur" data-zh="模糊">Blur</b><small data-en="Soften the selected area" data-zh="模糊选中区域">Soften the selected area</small></label>
-          <label class="method-option"><input type="radio" name="method" value="mosaic" /><span class="method-icon">▦</span><b data-en="Mosaic" data-zh="马赛克">Mosaic</b><small data-en="Pixelate the selected area" data-zh="将选中区域像素化">Pixelate the selected area</small></label>
-          <label class="method-option"><input type="radio" name="method" value="cover" /><span class="method-icon">▰</span><b data-en="Cover" data-zh="遮盖">Cover</b><small data-en="Cover it with a solid color" data-zh="使用纯色覆盖">Cover it with a solid color</small></label>
-          <label class="method-option"><input type="radio" name="method" value="crop" /><span class="method-icon">⌗</span><b data-en="Crop" data-zh="裁剪">Crop</b><small data-en="Keep only the selected frame" data-zh="仅保留选中的画面">Keep only the selected frame</small></label>
-        </div>
-        <div class="method-settings" id="method-settings">
-          <label class="setting-row" id="strength-setting"><span data-en="Effect strength" data-zh="效果强度">Effect strength</span><input id="strength" type="range" min="5" max="35" value="18" /><output id="strength-value">18</output></label>
-          <label class="setting-row" id="color-setting" hidden><span data-en="Cover color" data-zh="遮盖颜色">Cover color</span><input id="cover-color" type="color" value="#111827" /></label>
-          <p class="method-help" id="method-help">Blur hides details in the selected area. It does not reconstruct the original image.</p>
-        </div>
+      <div class="selection-status" id="selection-status">
+        <span class="status-dot"></span>
+        <span data-en="No area selected" data-zh="尚未选择处理区域">No area selected</span>
       </div>
-
-      <div class="export-row">
-        <button class="export-button" id="export-button" type="button" disabled><span>↓</span><span data-en="Export video" data-zh="导出视频">Export video</span></button>
-        <span class="export-note" data-en="Processing happens in this browser tab." data-zh="处理过程在当前浏览器标签页中完成。">Processing happens in this browser tab.</span>
-      </div>
-      <div class="progress-wrap" id="progress-wrap" hidden>
-        <div class="progress-top"><span id="progress-label">Preparing video engine…</span><b id="progress-percent">0%</b></div>
-        <div class="progress-track"><i id="progress-bar"></i></div>
-      </div>
-      <div class="result-box" id="result-box" hidden>
-        <div><b data-en="Your video is ready" data-zh="视频处理完成">Your video is ready</b><span data-en="The processed file is ready to save." data-zh="处理后的视频已经可以保存。">The processed file is ready to save.</span></div>
-        <a id="download-link" class="download-button" download="video-edited.mp4">↓ <span data-en="Download MP4" data-zh="下载 MP4">Download MP4</span></a>
-      </div>
-      <p class="error-message" id="error-message" role="alert" hidden></p>
     </div>
 
+    <!-- 右侧：完整处理控制面板 -->
     <aside class="editor-sidebar">
-      <div class="side-card">
-        <span class="step-label">QUICK GUIDE</span>
-        <h3 data-en="How to use" data-zh="使用方法">How to use</h3>
-        <ol>
-          <li><b data-en="Upload a video" data-zh="上传视频">Upload a video</b><span data-en="Choose a video from your device." data-zh="从设备中选择视频。">Choose a video from your device.</span></li>
-          <li><b data-en="Select the logo" data-zh="选择 Logo 区域">Select the logo</b><span data-en="Drag a rectangle around the area you want to edit." data-zh="拖动鼠标框选需要处理的区域。">Drag a rectangle around the area you want to edit.</span></li>
-          <li><b data-en="Choose an effect" data-zh="选择处理效果">Choose an effect</b><span data-en="Blur, mosaic, cover or crop the frame." data-zh="选择模糊、马赛克、遮盖或裁剪。">Blur, mosaic, cover or crop the frame.</span></li>
-          <li><b data-en="Export your video" data-zh="导出视频">Export your video</b><span data-en="Wait for processing, then download the MP4." data-zh="等待处理完成，然后下载 MP4。">Wait for processing, then download the MP4.</span></li>
-        </ol>
-      </div>
-      <div class="side-card note-card">
-        <span class="note-icon">ⓘ</span>
-        <h3 data-en="A note about removal" data-zh="关于去除效果">A note about removal</h3>
-        <p data-en="Blur, mosaic and cover conceal the selected area. Crop removes parts of the frame by trimming the output. These methods do not recover pixels hidden behind a logo." data-zh="模糊、马赛克和遮盖是隐藏选中区域；裁剪则通过缩小画面去掉边缘。它们都不能恢复 Logo 后面原本被遮挡的像素。">Blur, mosaic and cover conceal the selected area. Crop removes parts of the frame by trimming the output. These methods do not recover pixels hidden behind a logo.</p>
-      </div>
-      <div class="side-card privacy-card">
-        <span class="privacy-shield">◇</span>
-        <div><b data-en="Your files stay yours" data-zh="文件由你掌控">Your files stay yours</b><p data-en="This version processes files locally. Closing the page clears the working session." data-zh="当前版本在本地处理文件。关闭页面后，工作会话随之结束。">This version processes files locally. Closing the page clears the working session.</p></div>
+      <div class="side-card control-panel">
+        <div class="panel-heading compact">
+          <div>
+            <span class="step-label">STEP 03</span>
+            <h2 data-en="Choose a method" data-zh="选择处理方式">Choose a method</h2>
+          </div>
+        </div>
+
+        <!-- 第一排：四种处理方式 -->
+        <div class="method-grid">
+          <label class="method-option selected">
+            <input type="radio" name="method" value="blur" checked />
+            <span class="method-icon">◌</span>
+            <b data-en="Blur" data-zh="模糊">Blur</b>
+          </label>
+
+          <label class="method-option">
+            <input type="radio" name="method" value="mosaic" />
+            <span class="method-icon">▦</span>
+            <b data-en="Mosaic" data-zh="马赛克">Mosaic</b>
+          </label>
+
+          <label class="method-option">
+            <input type="radio" name="method" value="cover" />
+            <span class="method-icon">▰</span>
+            <b data-en="Cover" data-zh="遮盖">Cover</b>
+          </label>
+
+          <label class="method-option">
+            <input type="radio" name="method" value="crop" />
+            <span class="method-icon">⌗</span>
+            <b data-en="Crop" data-zh="裁剪">Crop</b>
+          </label>
+        </div>
+
+        <!-- 第二排：效果参数 -->
+        <div class="method-settings" id="method-settings">
+          <label class="setting-row" id="strength-setting">
+            <span data-en="Effect strength" data-zh="效果强度">Effect strength</span>
+            <input id="strength" type="range" min="5" max="35" value="18" />
+            <output id="strength-value">18</output>
+          </label>
+
+          <label class="setting-row" id="color-setting" hidden>
+            <span data-en="Cover color" data-zh="遮盖颜色">Cover color</span>
+            <input id="cover-color" type="color" value="#111827" />
+          </label>
+
+          <p class="method-help" id="method-help">
+            Blur hides details in the selected area. It does not reconstruct the original image.
+          </p>
+        </div>
+
+        <!-- 最下面：导出 -->
+        <div class="export-row">
+          <button class="export-button" id="export-button" type="button" disabled>
+            <span>↓</span>
+            <span data-en="Export video" data-zh="处理视频">Export video</span>
+          </button>
+          <span class="export-note"
+            data-en="Processing happens in this browser tab."
+            data-zh="处理过程在当前浏览器标签页中完成。">Processing happens in this browser tab.</span>
+        </div>
+
+        <div class="progress-wrap" id="progress-wrap" hidden>
+          <div class="progress-top">
+            <span id="progress-label">Preparing video engine…</span>
+            <b id="progress-percent">0%</b>
+          </div>
+          <div class="progress-track"><i id="progress-bar"></i></div>
+        </div>
+
+        <div class="result-box" id="result-box" hidden>
+          <div>
+            <b data-en="Your video is ready" data-zh="视频处理完成">Your video is ready</b>
+            <span data-en="The processed file is ready to save." data-zh="处理后的视频已经可以保存。">The processed file is ready to save.</span>
+          </div>
+
+
+          <a
+            id="download-link"
+            class="download-button is-disabled"
+            download="video-edited.mp4"
+            aria-disabled="true"
+            tabindex="-1"
+          >
+
+
+          ↓ <span data-en="Download MP4" data-zh="下载 MP4">Download MP4</span>
+          </a>
+        </div>
+
+        <p class="error-message" id="error-message" role="alert" hidden></p>
       </div>
     </aside>
   </section>
+
+  <!-- 编辑器下方：使用说明 -->
+  <section class="editor-notes">
+    <div class="side-card">
+      <span class="step-label">QUICK GUIDE</span>
+      <h3 data-en="How to use" data-zh="使用方法">How to use</h3>
+      <ol>
+        <li>
+          <b data-en="Upload a video" data-zh="上传视频">Upload a video</b>
+          <span data-en="Choose a video from your device." data-zh="从设备中选择视频。">Choose a video from your device.</span>
+        </li>
+        <li>
+          <b data-en="Select the logo" data-zh="选择 Logo 区域">Select the logo</b>
+          <span data-en="Drag a rectangle around the area you want to edit." data-zh="拖动鼠标框选需要处理的区域。">Drag a rectangle around the area you want to edit.</span>
+        </li>
+        <li>
+          <b data-en="Choose an effect" data-zh="选择处理效果">Choose an effect</b>
+          <span data-en="Blur, mosaic, cover or crop the frame." data-zh="选择模糊、马赛克、遮盖或裁剪。">Blur, mosaic, cover or crop the frame.</span>
+        </li>
+        <li>
+          <b data-en="Export your video" data-zh="处理视频">Export your video</b>
+          <span data-en="Wait for processing, then download the MP4." data-zh="等待处理完成，然后下载 MP4。">Wait for processing, then download the MP4.</span>
+        </li>
+      </ol>
+    </div>
+
+    <div class="side-card note-card">
+      <span class="note-icon">ⓘ</span>
+      <h3 data-en="A note about removal" data-zh="关于去除效果">A note about removal</h3>
+      <p data-en="Blur, mosaic and cover conceal the selected area. Crop removes parts of the frame by trimming the output. These methods do not recover pixels hidden behind a logo."
+        data-zh="模糊、马赛克和遮盖是隐藏选中区域；裁剪则通过缩小画面去掉边缘。它们都不能恢复 Logo 后面原本被遮挡的像素。">Blur, mosaic and cover conceal the selected area. Crop removes parts of the frame by trimming the output. These methods do not recover pixels hidden behind a logo.</p>
+    </div>
+
+    <div class="side-card privacy-card">
+      <span class="privacy-shield">◇</span>
+      <div>
+        <b data-en="Your files stay yours" data-zh="文件由你掌控">Your files stay yours</b>
+        <p data-en="This version processes files locally. Closing the page clears the working session."
+          data-zh="当前版本在本地处理文件。关闭页面后，工作会话随之结束。">This version processes files locally. Closing the page clears the working session.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section class="faq">
     <span class="eyebrow">GOOD TO KNOW</span><h2 data-en="Before you get started" data-zh="开始之前">Before you get started</h2>
@@ -100,402 +275,1441 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <script>
-import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile, toBlobURL } from "@ffmpeg/util";
+  import { FFmpeg } from "@ffmpeg/ffmpeg";
+  import { fetchFile, toBlobURL } from "@ffmpeg/util";
 
-const input = document.querySelector("#video-input");
-const dropZone = document.querySelector("#drop-zone");
-const workspace = document.querySelector("#video-workspace");
-const video = document.querySelector("#source-video");
-const canvas = document.querySelector("#selection-canvas");
-const ctx = canvas.getContext("2d");
-const stage = document.querySelector("#video-stage");
-const exportButton = document.querySelector("#export-button");
-const selectionStatus = document.querySelector("#selection-status");
-const methodHelp = document.querySelector("#method-help");
-const strength = document.querySelector("#strength");
-const strengthValue = document.querySelector("#strength-value");
-const colorInput = document.querySelector("#cover-color");
-const progressWrap = document.querySelector("#progress-wrap");
-const progressBar = document.querySelector("#progress-bar");
-const progressLabel = document.querySelector("#progress-label");
-const progressPercent = document.querySelector("#progress-percent");
-const resultBox = document.querySelector("#result-box");
-const downloadLink = document.querySelector("#download-link");
-const errorMessage = document.querySelector("#error-message");
+  const input = document.querySelector("#video-input");
+  const dropZone = document.querySelector("#drop-zone");
+  const workspace = document.querySelector("#video-workspace");
+  const video = document.querySelector("#source-video");
+  const canvas = document.querySelector("#selection-canvas");
+  const ctx = canvas.getContext("2d");
+  const stage = document.querySelector("#video-stage");
+  const exportButton = document.querySelector("#export-button");
+  const selectionStatus = document.querySelector("#selection-status");
+  const methodHelp = document.querySelector("#method-help");
+  const strength = document.querySelector("#strength");
+  const strengthValue = document.querySelector("#strength-value");
 
-let currentFile = null;
-let videoUrl = null;
-let resultUrl = null;
-let selection = null;
-let dragStart = null;
-let ffmpeg = null;
-let ffmpegLoaded = false;
-let busy = false;
-
-const helpText = {
-  blur: "Blur hides details in the selected area. It does not reconstruct the original image.",
-  mosaic: "Mosaic pixelates the selected area. It does not reconstruct the original image.",
-  cover: "Cover places a solid rectangle over the selected area.",
-  crop: "Crop keeps the selected rectangle and removes everything outside it."
-};
-
-function currentMethod() {
-  return document.querySelector('input[name="method"]:checked')?.value || "blur";
-}
-function setError(message) {
-  errorMessage.textContent = message;
-  errorMessage.hidden = !message;
-}
-function revokeResult() {
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
-  resultUrl = null;
-  resultBox.hidden = true;
-}
-function resizeSelectionCanvas() {
-  if (!video.videoWidth) return;
-  const rect = video.getBoundingClientRect();
-  const dpr = Math.max(1, window.devicePixelRatio || 1);
-  canvas.width = Math.round(rect.width * dpr);
-  canvas.height = Math.round(rect.height * dpr);
-  canvas.style.width = `${rect.width}px`;
-  canvas.style.height = `${rect.height}px`;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawSelection();
-}
-function drawSelection() {
-  if (!ctx || !video.videoWidth) return;
-  const rect = video.getBoundingClientRect();
-  const dpr = Math.max(1, window.devicePixelRatio || 1);
-  ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
-  if (!selection) return;
-  const sx = rect.width / video.videoWidth;
-  const sy = rect.height / video.videoHeight;
-  const x = selection.x * sx, y = selection.y * sy;
-  const w = selection.w * sx, h = selection.h * sy;
-  ctx.fillStyle = "rgba(49,94,251,.18)";
-  ctx.strokeStyle = "#78a0ff";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([7, 4]);
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeRect(x, y, w, h);
-  ctx.setLineDash([]);
-  ctx.fillStyle = "#315efb";
-  ctx.fillRect(x - 3, y - 3, 6, 6);
-  ctx.fillRect(x + w - 3, y + h - 3, 6, 6);
-}
-function pointerPosition(event) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: Math.max(0, Math.min(video.videoWidth, (event.clientX - rect.left) / rect.width * video.videoWidth)),
-    y: Math.max(0, Math.min(video.videoHeight, (event.clientY - rect.top) / rect.height * video.videoHeight))
+  // 分别保存 Blur 和 Mosaic 的强度
+  const methodStrength = {
+    blur: 18,
+  mosaic: 18
   };
-}
-function setSelectionFromPointer(start, end) {
-  const x = Math.min(start.x, end.x), y = Math.min(start.y, end.y);
-  const w = Math.abs(end.x - start.x), h = Math.abs(end.y - start.y);
-  if (w < 4 || h < 4) return;
-  selection = { x, y, w, h };
-  selectionStatus.innerHTML = `<span class="status-dot active"></span><span>Area selected · ${Math.round(w)} × ${Math.round(h)} px</span>`;
-  exportButton.disabled = !currentFile || busy;
-  drawSelection();
-}
-function loadVideo(file) {
-  setError("");
-  revokeResult();
-  if (!file) return;
-  if (!file.type.startsWith("video/") && !/\.(mp4|mov|webm)$/i.test(file.name)) {
-    setError("Please choose an MP4, MOV or WebM video.");
-    return;
+
+  const colorInput = document.querySelector("#cover-color");
+  const progressWrap = document.querySelector("#progress-wrap");
+  const progressBar = document.querySelector("#progress-bar");
+  const progressLabel = document.querySelector("#progress-label");
+  const progressPercent = document.querySelector("#progress-percent");
+  const resultBox = document.querySelector("#result-box");
+  const downloadLink = document.querySelector("#download-link");
+  const errorMessage = document.querySelector("#error-message");
+
+  let currentFile = null;
+  let videoUrl = null;
+  let resultUrl = null;
+  let selection = null;
+  let dragStart = null;
+  let ffmpeg = null;
+  let ffmpegLoaded = false;
+  let busy = false;
+
+  const helpText = {
+    blur: "Blur hides details in the selected area. It does not reconstruct the original image.",
+    mosaic: "Mosaic pixelates the selected area. It does not reconstruct the original image.",
+    cover: "Cover places a solid rectangle over the selected area.",
+    crop: "Crop keeps the selected rectangle and removes everything outside it."
+  };
+
+  function currentMethod() {
+    return document.querySelector('input[name="method"]:checked')?.value || "blur";
   }
-  if (videoUrl) URL.revokeObjectURL(videoUrl);
-  currentFile = file;
-  selection = null;
-  videoUrl = URL.createObjectURL(file);
-  video.src = videoUrl;
-  workspace.hidden = false;
-  dropZone.hidden = true;
-  document.querySelector("#file-name").textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`;
-  selectionStatus.innerHTML = '<span class="status-dot"></span><span>No area selected</span>';
-  exportButton.disabled = true;
-}
-input.addEventListener("change", (e) => loadVideo(e.target.files?.[0]));
-document.querySelector("#change-video").addEventListener("click", () => input.click());
-dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragging"); });
-dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
-dropZone.addEventListener("drop", (e) => {
-  e.preventDefault(); dropZone.classList.remove("dragging");
-  loadVideo(e.dataTransfer.files?.[0]);
-});
-video.addEventListener("loadedmetadata", () => {
-  console.log("[Video] Metadata loaded:", {
-    width: video.videoWidth,
-    height: video.videoHeight,
-    duration: video.duration,
-    readyState: video.readyState
-  });
-
-  resizeSelectionCanvas();
-  document.querySelector("#stage-tip").hidden = false;
-});
-
-video.addEventListener("loadeddata", () => {
-  console.log("[Video] First frame loaded");
-});
-
-video.addEventListener("canplay", () => {
-  console.log("[Video] Can play");
-});
-
-video.addEventListener("error", () => {
-  console.error("[Video] Loading error:", {
-    code: video.error?.code,
-    message: video.error?.message
-  });
-});
-
-window.addEventListener("resize", resizeSelectionCanvas);
-
-
-stage.addEventListener("pointerdown", (e) => {
-  if (!currentFile || busy) return;
-
-  // 视频底部约 48px 留给原生播放控制栏
-  const videoRect = video.getBoundingClientRect();
-  if (e.clientY >= videoRect.bottom - 48) return;
-
-  stage.setPointerCapture(e.pointerId);
-
-  dragStart = pointerPosition(e);
-  selection = null;
-  drawSelection();
-});
-
-stage.addEventListener("pointermove", (e) => {
-  if (!dragStart) return;
-
-  setSelectionFromPointer(dragStart, pointerPosition(e));
-});
-
-stage.addEventListener("pointerup", (e) => {
-  if (!dragStart) return;
-
-  setSelectionFromPointer(dragStart, pointerPosition(e));
-  dragStart = null;
-});
-
-stage.addEventListener("pointercancel", () => {
-  dragStart = null;
-});
-
-
-
-document.querySelectorAll('input[name="method"]').forEach((radio) => {
-  radio.addEventListener("change", () => {
-    document.querySelectorAll(".method-option").forEach((el) => el.classList.toggle("selected", el.querySelector("input").checked));
-    const method = currentMethod();
-    document.querySelector("#strength-setting").hidden = method === "cover" || method === "crop";
-    document.querySelector("#color-setting").hidden = method !== "cover";
-    methodHelp.textContent = helpText[method];
-  });
-});
-strength.addEventListener("input", () => { strengthValue.value = strength.value; });
-strengthValue.value = strength.value;
-
-function even(value) { return Math.max(2, Math.floor(value / 2) * 2); }
-function getFilterArgs() {
-
-    // 保留鼠标选区的原始范围，滤镜内部再处理偶数尺寸
-  const rawX = Math.max(0, Math.floor(selection.x));
-  const rawY = Math.max(0, Math.floor(selection.y));
-  const rawRight = Math.min(
-    video.videoWidth,
-    Math.ceil(selection.x + selection.w)
-  );
-  const rawBottom = Math.min(
-    video.videoHeight,
-    Math.ceil(selection.y + selection.h)
-  );
-
-  // FFmpeg 处理时使用偶数边界，尽量向外扩展而不是缩小
-  const x = Math.floor(rawX / 2) * 2;
-  const y = Math.floor(rawY / 2) * 2;
-  const right = Math.min(video.videoWidth, Math.ceil(rawRight / 2) * 2);
-  const bottom = Math.min(video.videoHeight, Math.ceil(rawBottom / 2) * 2);
-  const w = right - x;
-  const h = bottom - y;
-
-  console.log("[Selection] Original:", selection);
-  console.log("[Selection] FFmpeg:", { x, y, w, h });
-  
-  const method = currentMethod();
-
-  if (method === "crop") {
-    return ["-vf", `crop=${w}:${h}:${x}:${y}`];
-  }
-  if (method === "cover") {
-    const color = colorInput.value.replace("#", "0x");
-    return ["-vf", `drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=${color}:t=fill`];
-  }
-  
-if (method === "blur") {
-  const requestedAmount = Number(strength.value);
-  const shortSide = Math.min(w, h);
-
-  const maxLumaRadius = Math.floor(shortSide / 2);
-  const maxChromaRadius = Math.floor(shortSide / 4);
-
-  if (maxChromaRadius < 1) {
-    throw new Error("Please select a larger area for blur.");
+  function setError(message) {
+    errorMessage.textContent = message;
+    errorMessage.hidden = !message;
   }
 
-  const amount = Math.max(
-    1,
-    Math.min(requestedAmount, maxLumaRadius)
-  );
 
-  const chromaRadius = Math.max(
-    1,
-    Math.min(amount, maxChromaRadius)
-  );
+  function revokeResult() {
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
 
-  console.log("[Blur] Requested radius:", requestedAmount);
-  console.log("[Blur] Actual radius:", amount);
-  console.log("[Blur] Chroma radius:", chromaRadius);
-  console.log("[Blur] Selection size:", w, "x", h);
+    resultUrl = null;
+    resultBox.hidden = true;
 
-  // 四个参数必须全部写出，确保色度半径使用 chromaRadius
-  const graph =
-    `[0:v]split[base][tmp];` +
-    `[tmp]crop=${w}:${h}:${x}:${y},` +
-    `boxblur=${amount}:2:${chromaRadius}:2[patch];` +
-    `[base][patch]overlay=${x}:${y}[outv]`;
+    downloadLink.removeAttribute("href");
+    downloadLink.classList.add("is-disabled");
+    downloadLink.setAttribute("aria-disabled", "true");
+    downloadLink.setAttribute("tabindex", "-1");
+  }
 
-  console.log("[Blur] Filter graph:", graph);
 
-  return [
-    "-filter_complex", graph,
-    "-map", "[outv]",
-    "-map", "0:a?"
-  ];
-}
 
-  const block = Math.max(4, 40 - Number(strength.value));
-  const graph = `[0:v]split[base][tmp];[tmp]crop=${w}:${h}:${x}:${y},scale=iw/${block}:ih/${block}:flags=neighbor,scale=iw*${block}:ih*${block}:flags=neighbor[patch];[base][patch]overlay=${x}:${y}[outv]`;
-  return ["-filter_complex", graph, "-map", "[outv]", "-map", "0:a?"];
-}
-async function ensureFFmpeg() {
-  if (ffmpegLoaded) return;
-  ffmpeg = new FFmpeg();
-  ffmpeg.on("log", ({ message }) => {
-    console.log("[FFmpeg]", message);
-  });
-  ffmpeg.on("progress", ({ progress }) => {
-    const percent = Math.max(0, Math.min(99, Math.round(progress * 100)));
-    progressBar.style.width = `${percent}%`;
-    progressPercent.textContent = `${percent}%`;
-    progressLabel.textContent = "Processing video…";
-  });
-  const base = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
-  const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
-  const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
-  await ffmpeg.load({ coreURL, wasmURL });
-  ffmpegLoaded = true;
-}
-function setBusy(value) {
-  busy = value;
-  exportButton.disabled = value || !currentFile || !selection;
-  document.querySelectorAll('input[name="method"], #strength, #cover-color').forEach(el => el.disabled = value);
-}
-exportButton.addEventListener("click", async () => {
-  if (!currentFile || !selection || busy) return;
-  setError("");
-  revokeResult();
-  setBusy(true);
-  progressWrap.hidden = false;
-  progressBar.style.width = "0%";
-  progressPercent.textContent = "0%";
-  progressLabel.textContent = "Loading video engine…";
-  try {
-    await ensureFFmpeg();
-    progressLabel.textContent = "Preparing video…";
-    const inputName = `input-${Date.now()}.${(currentFile.name.split(".").pop() || "mp4").toLowerCase()}`;
-    const outputName = "processed-output.mp4";
-    await ffmpeg.writeFile(inputName, await fetchFile(currentFile));
-    const filterArgs = getFilterArgs();
-    const args = ["-i", inputName, ...filterArgs, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputName];
-
-    const exitCode = await ffmpeg.exec(args);
-    console.log("[FFmpeg] Exit code:", exitCode);
-      
-    if (exitCode !== 0) {
-      throw new Error(`FFmpeg processing failed. Exit code: ${exitCode}`);
+  function resizeSelectionCanvas() {
+    if (!video.videoWidth) return;
+    const rect = video.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    canvas.style.width = `${rect.width}px`;
+    canvas.style.height = `${rect.height}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSelection();
+  }
+  function drawSelection() {
+    if (!ctx || !video.videoWidth) return;
+    const rect = video.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+    if (!selection) return;
+    const sx = rect.width / video.videoWidth;
+    const sy = rect.height / video.videoHeight;
+    const x = selection.x * sx, y = selection.y * sy;
+    const w = selection.w * sx, h = selection.h * sy;
+    ctx.fillStyle = "rgba(49,94,251,.18)";
+    ctx.strokeStyle = "#78a0ff";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 4]);
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeRect(x, y, w, h);
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#315efb";
+    ctx.fillRect(x - 3, y - 3, 6, 6);
+    ctx.fillRect(x + w - 3, y + h - 3, 6, 6);
+  }
+  function pointerPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(video.videoWidth, (event.clientX - rect.left) / rect.width * video.videoWidth)),
+      y: Math.max(0, Math.min(video.videoHeight, (event.clientY - rect.top) / rect.height * video.videoHeight))
+    };
+  }
+  function setSelectionFromPointer(start, end) {
+    const x = Math.min(start.x, end.x), y = Math.min(start.y, end.y);
+    const w = Math.abs(end.x - start.x), h = Math.abs(end.y - start.y);
+    if (w < 4 || h < 4) return;
+    selection = { x, y, w, h };
+    selectionStatus.innerHTML = `<span class="status-dot active"></span><span>Area selected · ${Math.round(w)} × ${Math.round(h)} px</span>`;
+    exportButton.disabled = !currentFile || busy;
+    drawSelection();
+  }
+  function loadVideo(file) {
+    setError("");
+    revokeResult();
+    if (!file) return;
+    if (!file.type.startsWith("video/") && !/\.(mp4|mov|webm)$/i.test(file.name)) {
+      setError("Please choose an MP4, MOV or WebM video.");
+      return;
     }
-    
-    const data = await ffmpeg.readFile(outputName);
-    
-    console.log("[FFmpeg] Output size:", data.byteLength, "bytes");
-    
-    if (!(data instanceof Uint8Array) || data.byteLength === 0) {
-      throw new Error("Output video is empty. FFmpeg did not generate a valid video.");
-    }
-    
-    resultUrl = URL.createObjectURL(
-      new Blob([data], { type: "video/mp4" })
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    currentFile = file;
+    selection = null;
+    videoUrl = URL.createObjectURL(file);
+    video.src = videoUrl;
+    workspace.hidden = false;
+    dropZone.hidden = true;
+    document.querySelector("#file-name").textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`;
+    selectionStatus.innerHTML = '<span class="status-dot"></span><span>No area selected</span>';
+    exportButton.disabled = true;
+  }
+
+  input.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) loadVideo(file);
+    input.value = "";
+  });
+
+  // ================================
+  // 独立视频播放控制
+  // ================================
+
+
+  const playToggle = document.querySelector("#video-play-toggle");
+  const seekBar = document.querySelector("#video-seek");
+  const volumeToggle = document.querySelector("#video-volume-toggle");
+
+
+  const seekTime = document.querySelector("#seek-time");
+  let isSeeking = false;
+
+  seekBar.addEventListener("pointerdown", () => {
+    isSeeking = true;
+  });
+
+  window.addEventListener("pointerup", () => {
+    isSeeking = false;
+  });
+
+  seekBar.addEventListener("pointercancel", () => {
+    isSeeking = false;
+  });
+
+
+  function formatControlTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+
+    const total = Math.floor(seconds);
+    const minutes = Math.floor(total / 60);
+    const secs = total % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+
+  function updateVideoControls() {
+    playToggle.textContent = video.paused ? "▶" : "Ⅱ";
+
+    playToggle.setAttribute(
+      "aria-label",
+      video.paused ? "Play video" : "Pause video"
     );
 
-    downloadLink.href = resultUrl;
-    downloadLink.download = `${currentFile.name.replace(/\.[^.]+$/, "")}-edited.mp4`;
-    progressBar.style.width = "100%";
-    progressPercent.textContent = "100%";
-    progressLabel.textContent = "Completed";
-    resultBox.hidden = false;
-    await ffmpeg.deleteFile(inputName);
-    await ffmpeg.deleteFile(outputName);
-  } catch (error) {
-    console.error(error);
-    setError(`Processing failed: ${error?.message || "Unknown error"}. Try a shorter or smaller video, or refresh the page and try again.`);
-    progressLabel.textContent = "Could not process this video";
-  } finally {
-    setBusy(false);
-  }
-});
+    const duration = Number.isFinite(video.duration)
+      ? video.duration
+      : 0;
 
-window.addEventListener("beforeunload", () => {
-  if (videoUrl) URL.revokeObjectURL(videoUrl);
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
-});
+    // 更新进度条
+    seekBar.max = duration;
+    if (!isSeeking) {
+    seekBar.value = video.currentTime || 0;
+    }
+
+
+    volumeToggle.textContent =
+      video.muted || video.volume === 0 ? "🔇" : "🔊";
+
+    volumeToggle.setAttribute(
+      "aria-label",
+      video.muted ? "Unmute" : "Mute"
+    );
+
+    // 更新时间显示
+    seekTime.textContent =
+      `${formatControlTime(video.currentTime)} / ${formatControlTime(duration)}`;
+
+  }
+
+  // 播放和暂停
+  playToggle.addEventListener("click", () => {
+    if (video.paused) {
+      video.play();
+    } else {
+      video.pause();
+    }
+  });
+
+    // 拖动进度条
+  seekBar.addEventListener("input", () => {
+    video.currentTime = Number(seekBar.value);
+
+    seekTime.textContent =
+      `${formatControlTime(video.currentTime)} / ${formatControlTime(video.duration)}`;
+  });
+
+  // 静音切换
+  volumeToggle.addEventListener("click", () => {
+    video.muted = !video.muted;
+    updateVideoControls();
+  });
+
+
+
+  // 视频状态更新
+  video.addEventListener("play", updateVideoControls);
+  video.addEventListener("pause", updateVideoControls);
+  video.addEventListener("timeupdate", updateVideoControls);
+  video.addEventListener("loadedmetadata", updateVideoControls);
+  video.addEventListener("volumechange", updateVideoControls);
+
+
+
+
+  // 点击更换视频：打开文件选择窗口
+  document.querySelector("#change-video").addEventListener("click", () => {
+    input.click();
+  });
+
+  // 初次上传区域：支持拖放
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragging");
+  });
+
+  dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragging");
+  });
+
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragging");
+    loadVideo(e.dataTransfer.files?.[0]);
+  });
+
+  // 已上传视频区域：支持拖入新视频替换
+  stage.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    stage.classList.add("dragging");
+  });
+
+  stage.addEventListener("dragleave", (e) => {
+    if (!stage.contains(e.relatedTarget)) {
+      stage.classList.remove("dragging");
+    }
+  });
+
+  stage.addEventListener("drop", (e) => {
+    e.preventDefault();
+    stage.classList.remove("dragging");
+
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      loadVideo(file);
+    }
+  });
+
+
+  video.addEventListener("loadedmetadata", () => {
+    console.log("[Video] Metadata loaded:", {
+      width: video.videoWidth,
+      height: video.videoHeight,
+      duration: video.duration,
+      readyState: video.readyState,
+    });
+
+    updateVideoControls();
+    resizeSelectionCanvas();
+  });
+
+  video.addEventListener("loadeddata", () => {
+    console.log("[Video] First frame loaded");
+  });
+
+  video.addEventListener("canplay", () => {
+    console.log("[Video] Can play");
+  });
+
+  video.addEventListener("error", () => {
+    console.error("[Video] Loading error:", {
+      code: video.error?.code,
+      message: video.error?.message
+    });
+  });
+
+  window.addEventListener("resize", resizeSelectionCanvas);
+
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (!currentFile || busy) return;
+
+    const rect = canvas.getBoundingClientRect();
+
+    if (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    ) {
+      return;
+    }
+
+    stage.setPointerCapture(e.pointerId);
+
+    dragStart = pointerPosition(e);
+    selection = null;
+    exportButton.disabled = true;
+    drawSelection();
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!dragStart) return;
+
+    setSelectionFromPointer(dragStart, pointerPosition(e));
+  });
+
+  stage.addEventListener("pointerup", (e) => {
+    if (!dragStart) return;
+
+    setSelectionFromPointer(dragStart, pointerPosition(e));
+    dragStart = null;
+  });
+
+  stage.addEventListener("pointercancel", () => {
+    dragStart = null;
+  });
+
+  function updateMethodSettings() {
+    const method = currentMethod();
+
+    // 根据处理方式显示对应的参数
+    document.querySelector("#strength-setting").hidden =
+      method === "cover" || method === "crop";
+
+    document.querySelector("#color-setting").hidden =
+      method !== "cover";
+
+    // 更新当前处理方式的说明
+    methodHelp.textContent = helpText[method];
+    updateStrengthValue();
+  }
+
+  // 监听处理方式切换
+  document.querySelectorAll('input[name="method"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      document.querySelectorAll(".method-option").forEach((el) => {
+        el.classList.toggle(
+          "selected",
+          el.querySelector("input").checked
+        );
+      });
+
+      updateMethodSettings();
+    });
+  });
+
+  // 页面初始化时同步参数显示状态
+  updateMethodSettings();
+
+
+  // 根据当前处理方式恢复对应强度
+  function updateStrengthValue() {
+    const method = currentMethod();
+
+    if (method === "blur" || method === "mosaic") {
+      strength.value = methodStrength[method];
+      strengthValue.value = strength.value;
+    }
+  }
+
+  // 用户拖动滑块时，只更新当前模式的强度
+  strength.addEventListener("input", () => {
+    const method = currentMethod();
+
+    if (method === "blur" || method === "mosaic") {
+      methodStrength[method] = Number(strength.value);
+    }
+
+    strengthValue.value = strength.value;
+  });
+
+  strengthValue.value = strength.value;
+
+
+  function even(value) { return Math.max(2, Math.floor(value / 2) * 2); }
+
+
+
+  function getFilterArgs() {
+    // 原始视频尺寸向上补齐为偶数
+    const paddedWidth = Math.ceil(video.videoWidth / 2) * 2;
+    const paddedHeight = Math.ceil(video.videoHeight / 2) * 2;
+
+    // 保留鼠标选区的原始范围
+    const rawX = Math.max(0, Math.floor(selection.x));
+    const rawY = Math.max(0, Math.floor(selection.y));
+    const rawRight = Math.min(
+      video.videoWidth,
+      Math.ceil(selection.x + selection.w)
+    );
+    const rawBottom = Math.min(
+      video.videoHeight,
+      Math.ceil(selection.y + selection.h)
+    );
+
+    // 选区边界向外扩展到偶数，并允许使用补齐的边缘像素
+    const x = Math.floor(rawX / 2) * 2;
+    const y = Math.floor(rawY / 2) * 2;
+    const right = Math.min(
+      paddedWidth,
+      Math.ceil(rawRight / 2) * 2
+    );
+    const bottom = Math.min(
+      paddedHeight,
+      Math.ceil(rawBottom / 2) * 2
+    );
+
+    const w = right - x;
+    const h = bottom - y;
+
+    console.log("[Selection] Original:", selection);
+    console.log("[Selection] FFmpeg:", { x, y, w, h });
+    console.log("[Video] Original size:", video.videoWidth, "x", video.videoHeight);
+    console.log("[Video] Padded size:", paddedWidth, "x", paddedHeight);
+
+    const method = currentMethod();
+
+    // 先补齐输入视频，再执行处理
+    const padFilter =
+      "pad=ceil(iw/2)*2:ceil(ih/2)*2:0:0";
+
+    if (method === "crop") {
+      return [
+        "-vf",
+        `${padFilter},crop=${w}:${h}:${x}:${y}`
+      ];
+    }
+
+    if (method === "cover") {
+      const color = colorInput.value.replace("#", "0x");
+
+      return [
+        "-vf",
+        `${padFilter},drawbox=x=${x}:y=${y}:w=${w}:h=${h}:color=${color}:t=fill`
+      ];
+    }
+
+    if (method === "blur") {
+      const requestedAmount = Number(strength.value);
+      const shortSide = Math.min(w, h);
+
+      const maxLumaRadius = Math.floor(shortSide / 2);
+      const maxChromaRadius = Math.floor(shortSide / 4);
+
+      if (maxChromaRadius < 1) {
+        throw new Error("Please select a larger area for blur.");
+      }
+
+      const amount = Math.max(
+        1,
+        Math.min(requestedAmount, maxLumaRadius)
+      );
+
+      const chromaRadius = Math.max(
+        1,
+        Math.min(amount, maxChromaRadius)
+      );
+
+      console.log("[Blur] Requested radius:", requestedAmount);
+      console.log("[Blur] Actual radius:", amount);
+      console.log("[Blur] Chroma radius:", chromaRadius);
+      console.log("[Blur] Selection size:", w, "x", h);
+
+      const graph =
+        `[0:v]${padFilter},split[base][tmp];` +
+        `[tmp]crop=${w}:${h}:${x}:${y},` +
+        `boxblur=${amount}:2:${chromaRadius}:2[patch];` +
+        `[base][patch]overlay=${x}:${y}[outv]`;
+
+      console.log("[Blur] Filter graph:", graph);
+
+      return [
+        "-filter_complex", graph,
+        "-map", "[outv]",
+        "-map", "0:a?"
+      ];
+    }
+
+    // Mosaic
+    
+    const block = Math.max(4, Number(strength.value));
+
+    // 缩小后重新放大，强制恢复到选区的精确尺寸
+    const mosaicWidth = Math.max(1, Math.ceil(w / block));
+    const mosaicHeight = Math.max(1, Math.ceil(h / block));
+
+    const graph =
+      `[0:v]${padFilter},split[base][tmp];` +
+      `[tmp]crop=${w}:${h}:${x}:${y},` +
+      `scale=${mosaicWidth}:${mosaicHeight}:flags=neighbor,` +
+      `scale=${w}:${h}:flags=neighbor[patch];` +
+      `[base][patch]overlay=${x}:${y}[outv]`;
+
+    console.log("[Mosaic] Block size:", block);
+    console.log("[Mosaic] Downscale:", mosaicWidth, "x", mosaicHeight);
+    console.log("[Mosaic] Final patch:", w, "x", h);
+    console.log("[Mosaic] Filter graph:", graph);
+
+    return [
+      "-filter_complex", graph,
+      "-map", "[outv]",
+      "-map", "0:a?"
+    ];
+
+  }
+
+
+  async function ensureFFmpeg() {
+    if (ffmpegLoaded) return;
+    ffmpeg = new FFmpeg();
+    ffmpeg.on("log", ({ message }) => {
+      console.log("[FFmpeg]", message);
+    });
+    ffmpeg.on("progress", ({ progress }) => {
+      const percent = Math.max(0, Math.min(99, Math.round(progress * 100)));
+      progressBar.style.width = `${percent}%`;
+      progressPercent.textContent = `${percent}%`;
+      progressLabel.textContent = "Processing video…";
+    });
+    const base = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
+    const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
+    const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
+    await ffmpeg.load({ coreURL, wasmURL });
+    ffmpegLoaded = true;
+  }
+  function setBusy(value) {
+    busy = value;
+    exportButton.disabled = value || !currentFile || !selection;
+    document.querySelectorAll('input[name="method"], #strength, #cover-color').forEach(el => el.disabled = value);
+  }
+  exportButton.addEventListener("click", async () => {
+    if (!currentFile || !selection || busy) return;
+    setError("");
+    revokeResult();
+    setBusy(true);
+    progressWrap.hidden = false;
+    progressBar.style.width = "0%";
+    progressPercent.textContent = "0%";
+    progressLabel.textContent = "Loading video engine…";
+    try {
+      await ensureFFmpeg();
+      progressLabel.textContent = "Preparing video…";
+      const inputName = `input-${Date.now()}.${(currentFile.name.split(".").pop() || "mp4").toLowerCase()}`;
+      const outputName = "processed-output.mp4";
+      await ffmpeg.writeFile(inputName, await fetchFile(currentFile));
+      const filterArgs = getFilterArgs();
+      const args = ["-i", inputName, ...filterArgs, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outputName];
+
+      const exitCode = await ffmpeg.exec(args);
+      console.log("[FFmpeg] Exit code:", exitCode);
+        
+      if (exitCode !== 0) {
+        throw new Error(`FFmpeg processing failed. Exit code: ${exitCode}`);
+      }
+      
+      const data = await ffmpeg.readFile(outputName);
+      
+      console.log("[FFmpeg] Output size:", data.byteLength, "bytes");
+      
+      if (!(data instanceof Uint8Array) || data.byteLength === 0) {
+        throw new Error("Output video is empty. FFmpeg did not generate a valid video.");
+      }
+      
+      resultUrl = URL.createObjectURL(
+        new Blob([data], { type: "video/mp4" })
+      );
+
+
+      downloadLink.href = resultUrl;
+      downloadLink.download = `${currentFile.name.replace(/\.[^.]+$/, "")}-edited.mp4`;
+
+      downloadLink.classList.remove("is-disabled");
+      downloadLink.setAttribute("aria-disabled", "false");
+      downloadLink.removeAttribute("tabindex");
+
+
+
+
+      progressBar.style.width = "100%";
+      progressPercent.textContent = "100%";
+      progressLabel.textContent = "Completed";
+      resultBox.hidden = false;
+      await ffmpeg.deleteFile(inputName);
+      await ffmpeg.deleteFile(outputName);
+    } catch (error) {
+      console.error(error);
+      setError(`Processing failed: ${error?.message || "Unknown error"}. Try a shorter or smaller video, or refresh the page and try again.`);
+      progressLabel.textContent = "Could not process this video";
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+  });
 </script>
 
 <style>
-.blue-dot{color:var(--blue)}
-.crumb{display:flex;gap:9px;padding-top:27px;font-size:11px;color:#9aa3b2}.crumb a{color:var(--blue);text-decoration:none}
-.tool-intro{padding:38px 0 28px}.tool-intro h1{font:800 clamp(34px,5vw,48px)/1.1 Manrope,sans-serif;letter-spacing:-1.8px;margin:12px 0}.tool-intro>p{font-size:13px;line-height:1.8;color:var(--muted);max-width:690px;margin:0}.privacy-line{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:10px;color:#829087}.privacy-line>span:first-child{color:#25a77b;font-size:9px}.privacy-line b{color:#31866a}
-.editor{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:19px;align-items:start}.editor-main{background:white;border:1px solid var(--line);border-radius:17px;padding:25px;min-width:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.panel-heading h2{font:700 17px Manrope;margin:5px 0 0}.step-label{font-size:8px;letter-spacing:1.4px;color:var(--blue);font-weight:800}.format-hint{font-size:9px;color:#9aa3b2;letter-spacing:.5px}
-.drop-zone{min-height:205px;border:1px dashed #cbd4e3;background:#fafbfe;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;transition:.2s}.drop-zone:hover,.drop-zone.dragging{border-color:var(--blue);background:#f3f6ff}.drop-zone input{display:none}.upload-symbol{width:39px;height:39px;border-radius:12px;background:#eaf0ff;color:var(--blue);font-size:24px;display:grid;place-items:center}.drop-zone strong{font-size:12px}.drop-zone small{font-size:10px;color:#9aa3b2}.choose-file{background:#315efb;color:white;border-radius:7px;padding:8px 13px;font-size:10px;font-weight:700;margin-top:3px}
-.video-workspace{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#101827}.video-stage{position:relative;width:100%;line-height:0}
-.video-stage video{
-  display:block;
-  width:100%;
-  height:auto;
-  max-height:none;
-  background:#101827;
-}
+  .blue-dot{color:var(--blue)}
+  .crumb{display:flex;gap:9px;padding-top:27px;font-size:11px;color:#9aa3b2}.crumb a{color:var(--blue);text-decoration:none}
+  .tool-intro{padding:38px 0 28px}.tool-intro h1{font:800 clamp(34px,5vw,48px)/1.1 Manrope,sans-serif;letter-spacing:-1.8px;margin:12px 0}.tool-intro>p{font-size:13px;line-height:1.8;color:var(--muted);max-width:690px;margin:0}.privacy-line{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:10px;color:#829087}.privacy-line>span:first-child{color:#25a77b;font-size:9px}.privacy-line b{color:#31866a}
 
-.video-stage canvas{
-  position:absolute;
-  inset:0;
-  touch-action:none;
-  cursor:crosshair;
-  pointer-events:none;
-}
 
-.stage-tip{position:absolute;top:12px;left:12px;line-height:1.3;background:#111827c9;color:white;border-radius:6px;padding:7px 9px;font-size:9px;pointer-events:none}.video-meta{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#fff;color:#667287;font-size:10px}.video-meta button{border:0;background:none;color:var(--blue);font-size:10px;font-weight:700;cursor:pointer}
-.selection-status{display:flex;align-items:center;gap:8px;margin:12px 0 24px;font-size:10px;color:#8993a4}.status-dot{width:7px;height:7px;border-radius:50%;background:#c5ccd7}.status-dot.active{background:#24ad7c}
-.compact{margin-bottom:13px}.method-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.method-option{min-width:0;min-height:112px;border:1px solid var(--line);border-radius:10px;padding:12px 9px;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer;transition:.15s}.method-option input{position:absolute;opacity:0;pointer-events:none}.method-option.selected{border-color:#9db3ff;background:#f5f7ff;box-shadow:inset 0 0 0 1px #9db3ff}.method-icon{font-size:20px;color:var(--blue);margin-bottom:9px}.method-option b{font-size:11px}.method-option small{font-size:9px;line-height:1.45;color:#8a94a5;margin-top:5px}.method-settings{margin-top:14px;background:#f8f9fb;border-radius:9px;padding:12px 14px}.setting-row{display:flex;align-items:center;gap:12px;font-size:10px;color:#687386}.setting-row span{min-width:90px}.setting-row input[type=range]{flex:1;accent-color:var(--blue)}.setting-row output{width:22px;text-align:right;font-variant-numeric:tabular-nums}.setting-row input[type=color]{width:34px;height:25px;border:0;background:none;padding:0}.method-help{font-size:9px;line-height:1.6;color:#929aaa;margin:8px 0 0}
-.export-row{display:flex;align-items:center;gap:13px;margin-top:22px}.export-button,.download-button{border:0;border-radius:9px;background:#315efb;color:white;padding:12px 17px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:9px;text-decoration:none;cursor:pointer}.export-button:disabled{opacity:.45;cursor:not-allowed}.export-note{font-size:9px;color:#9aa3b2}.progress-wrap{margin-top:17px}.progress-top{display:flex;justify-content:space-between;font-size:9px;color:#7c8799;margin-bottom:7px}.progress-top b{font-variant-numeric:tabular-nums}.progress-track{height:6px;background:#edf0f5;border-radius:8px;overflow:hidden}.progress-track i{display:block;width:0;height:100%;background:#315efb;border-radius:8px;transition:width .2s}.result-box{margin-top:16px;padding:14px;border:1px solid #ccebdd;background:#f3fbf7;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}.result-box>div{display:flex;flex-direction:column;gap:4px}.result-box b{font-size:11px;color:#237d5d}.result-box span{font-size:9px;color:#7a9489}.download-button{padding:9px 12px;font-size:10px;white-space:nowrap}.error-message{padding:12px;background:#fff1f1;color:#ad3d3d;border-radius:8px;font-size:10px;line-height:1.6;margin:14px 0 0}
-.editor-sidebar{display:flex;flex-direction:column;gap:13px}.side-card{background:white;border:1px solid var(--line);border-radius:14px;padding:19px}.side-card h3{font:700 15px Manrope;margin:9px 0 17px}.side-card ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:17px}.side-card li{display:grid;grid-template-columns:25px 1fr;column-gap:8px}.side-card li:before{content:counter(list-item,decimal-leading-zero);grid-row:span 2;font-size:9px;color:var(--blue);font-weight:800;padding-top:1px}.side-card li b{font-size:10px}.side-card li span{font-size:9px;color:#8b95a5;line-height:1.5;margin-top:4px}.note-card{background:#fffdf7;border-color:#f1ead8}.note-icon{font-size:17px;color:#bd9347}.note-card h3{margin:7px 0}.note-card p,.privacy-card p{font-size:9px;line-height:1.7;color:#858d9a;margin:0}.privacy-card{display:flex;gap:11px;background:#f4faf7;border-color:#e1f0e8}.privacy-shield{font-size:22px;color:#26966e}.privacy-card b{font-size:10px;display:block;margin-bottom:5px}
-.faq{padding:55px 0 0}.faq h2{font:700 23px Manrope;margin:8px 0 19px}.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.faq-grid article{background:white;border:1px solid var(--line);border-radius:12px;padding:19px}.faq-grid b{font-size:11px}.faq-grid p{font-size:10px;line-height:1.8;color:var(--muted);margin:8px 0 0}
-@media(max-width:900px){.editor{grid-template-columns:1fr}.editor-sidebar{display:grid;grid-template-columns:1fr 1fr}.privacy-card{grid-column:1/-1}}
-@media(max-width:600px){.editor-main{padding:17px}.method-grid{grid-template-columns:repeat(2,1fr)}.method-option{min-height:100px}.editor-sidebar{grid-template-columns:1fr}.privacy-card{grid-column:auto}.faq-grid{grid-template-columns:1fr}.export-row{align-items:flex-start;flex-direction:column}.result-box{align-items:flex-start;flex-direction:column}.tool-intro h1{letter-spacing:-1px}}
+  /* 操作步骤 */
+  .editor-steps{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin:0 0 18px;
+  }
+
+  .editor-step{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 15px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:11px;
+  }
+
+  .editor-step span{
+    display:grid;
+    place-items:center;
+    width:25px;
+    height:25px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:#edf2ff;
+    color:var(--blue);
+    font-size:10px;
+    font-weight:800;
+  }
+
+  /* 编辑器左右布局 */
+  .editor{
+    display:grid;
+    grid-template-columns:minmax(0,1.55fr) minmax(340px,.85fr);
+    gap:18px;
+    align-items:start;
+  }
+
+  .editor-main{
+    background:white;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+    min-width:0;
+  }
+
+  .editor-sidebar{
+    min-width:0;
+  }
+
+  .panel-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+
+  .panel-heading h2{
+    font:700 17px Manrope;
+    margin:5px 0 0;
+  }
+
+  .step-label{
+    font-size:8px;
+    letter-spacing:1.4px;
+    color:var(--blue);
+    font-weight:800;
+  }
+
+  .format-hint{
+    font-size:9px;
+    color:#9aa3b2;
+    letter-spacing:.5px;
+  }
+
+  /* 初始上传区域 */
+  .drop-zone{
+    min-height:205px;
+    border:1px dashed #cbd4e3;
+    background:#fafbfe;
+    border-radius:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    cursor:pointer;
+    transition:.2s;
+  }
+
+  .drop-zone:hover,
+  .drop-zone.dragging{
+    border-color:var(--blue);
+    background:#f3f6ff;
+  }
+
+  .drop-zone input{
+    display:none;
+  }
+
+  .drop-zone[hidden]{
+    display:none !important;
+  }
+
+  .upload-symbol{
+    width:39px;
+    height:39px;
+    border-radius:12px;
+    background:#eaf0ff;
+    color:var(--blue);
+    font-size:24px;
+    display:grid;
+    place-items:center;
+  }
+
+  .drop-zone strong{
+    font-size:12px;
+  }
+
+  .drop-zone small{
+    font-size:10px;
+    color:#9aa3b2;
+  }
+
+  .choose-file{
+    background:#315efb;
+    color:white;
+    border-radius:7px;
+    padding:8px 13px;
+    font-size:10px;
+    font-weight:700;
+    margin-top:3px;
+  }
+
+  /* 视频预览 */
+  .video-workspace{
+    border:1px solid var(--line);
+    border-radius:11px;
+    overflow:hidden;
+    background:#101827;
+  }
+
+  .video-stage{
+    position:relative;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    line-height:0;
+    transition:outline .15s;
+  }
+
+  .video-stage.dragging{
+    outline:3px dashed #315efb;
+    outline-offset:-5px;
+  }
+
+  .video-stage.dragging::after{
+    content:"Drop video here to replace";
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(17,24,39,.72);
+    color:white;
+    font-size:14px;
+    font-weight:700;
+    line-height:1.5;
+    pointer-events:none;
+  }
+
+  .video-stage video{
+    display:block;
+    width:auto;
+    height:auto;
+    max-width:100%;
+    max-height:calc(100vh - 180px);
+    background:#101827;
+  }
+
+  /* 选区画布：与居中的视频保持完全重合 */
+  .video-stage #selection-canvas {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: block;
+    z-index: 2;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+
+  /* 独立视频播放控制栏 */
+  .video-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #f8f9fc;
+    border-top: 1px solid #e9edf3;
+    line-height: normal;
+  }
+
+  .video-play-button {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    background: #315efb;
+    color: #fff;
+    font-size: 14px;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .video-play-button:hover {
+    background: #244bd4;
+  }
+
+  .video-seek {
+    flex: 1;
+    min-width: 0;
+    accent-color: #315efb;
+    cursor: pointer;
+  }
+
+  /* 进度时间和音量数字 */
+  .control-readout {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .control-readout[hidden] {
+    display: none !important;
+  }
+
+  #seek-time {
+    min-width: 92px;
+    text-align: center;
+  }
+
+
+
+  .video-volume {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    flex-shrink: 0;
+  }
+
+  .video-volume-button {
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+
+  @media (max-width: 480px) {
+    .video-controls {
+      gap: 8px;
+      padding: 9px;
+    }
+  }
+
+  .stage-tip{
+    position:absolute;
+    top:12px;
+    left:12px;
+    line-height:1.3;
+    background:#111827c9;
+    color:white;
+    border-radius:6px;
+    padding:7px 9px;
+    font-size:9px;
+    pointer-events:none;
+  }
+
+  .video-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 12px;
+    background:#fff;
+    color:#667287;
+    font-size:10px;
+  }
+
+  .video-meta button{
+    border:0;
+    background:none;
+    color:var(--blue);
+    font-size:10px;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  /* 选区状态 */
+  .selection-status{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:12px 0 0;
+    font-size:10px;
+    color:#8993a4;
+  }
+
+  .status-dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#c5ccd7;
+  }
+
+  .status-dot.active{
+    background:#24ad7c;
+  }
+
+  /* 右侧处理控制面板 */
+  .control-panel{
+    background:white;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px;
+  }
+
+  .compact{
+    margin-bottom:15px;
+  }
+
+  /* 第一排：四种处理方式 */
+  .method-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:7px;
+  }
+
+  .method-option{
+    min-width:0;
+    min-height:82px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px 5px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    cursor:pointer;
+    transition:.15s;
+  }
+
+  .method-option input{
+    position:absolute;
+    opacity:0;
+    pointer-events:none;
+  }
+
+  .method-option.selected{
+    border-color:#9db3ff;
+    background:#f5f7ff;
+    box-shadow:inset 0 0 0 1px #9db3ff;
+  }
+
+  .method-icon{
+    font-size:20px;
+    color:var(--blue);
+  }
+
+  .method-option b{
+    font-size:10px;
+  }
+
+  /* 第二排：参数设置 */
+  .method-settings{
+    margin-top:15px;
+    min-height:65px;
+    background:#f8f9fb;
+    border-radius:9px;
+    padding:13px;
+  }
+
+  .setting-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:10px;
+    color:#687386;
+  }
+
+  .setting-row[hidden]{
+    display:none !important;
+  }
+
+  .setting-row span{
+    min-width:82px;
+    white-space:nowrap;
+  }
+
+  .setting-row input[type=range]{
+    flex:1;
+    min-width:0;
+    accent-color:var(--blue);
+  }
+
+  .setting-row output{
+    width:22px;
+    text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .setting-row input[type=color]{
+    width:36px;
+    height:27px;
+    border:0;
+    background:none;
+    padding:0;
+    cursor:pointer;
+  }
+
+  .method-help{
+    font-size:9px;
+    line-height:1.6;
+    color:#929aaa;
+    margin:9px 0 0;
+  }
+
+  /* 最下面：导出按钮 */
+  .export-row{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:9px;
+    margin-top:16px;
+  }
+
+  .export-button,
+  .download-button{
+    border:0;
+    border-radius:9px;
+    background:#315efb;
+    color:white;
+    padding:13px 17px;
+    font-size:11px;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    text-decoration:none;
+    cursor:pointer;
+  }
+
+  .download-button.is-disabled {
+    background: #cbd2df !important;
+    color: #ffffff !important;
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  .export-button{
+    width:100%;
+  }
+
+  .export-button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+  }
+
+  .export-note{
+    font-size:9px;
+    color:#9aa3b2;
+    text-align:center;
+  }
+
+  /* 进度与结果 */
+  .progress-wrap{
+    margin-top:17px;
+  }
+
+  .progress-top{
+    display:flex;
+    justify-content:space-between;
+    font-size:9px;
+    color:#7c8799;
+    margin-bottom:7px;
+  }
+
+  .progress-top b{
+    font-variant-numeric:tabular-nums;
+  }
+
+  .progress-track{
+    height:6px;
+    background:#edf0f5;
+    border-radius:8px;
+    overflow:hidden;
+  }
+
+  .progress-track i{
+    display:block;
+    width:0;
+    height:100%;
+    background:#315efb;
+    border-radius:8px;
+    transition:width .2s;
+  }
+
+  .result-box{
+    margin-top:16px;
+    padding:14px;
+    border:1px solid #ccebdd;
+    background:#f3fbf7;
+    border-radius:10px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .result-box>div{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+
+  .result-box b{
+    font-size:11px;
+    color:#237d5d;
+  }
+
+  .result-box span{
+    font-size:9px;
+    color:#7a9489;
+  }
+
+  .download-button {
+    width: 100%;
+    min-height: 38px;
+    padding: 9px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background: #ffffff !important;
+    color: #315efb !important;
+    border: 1px solid #d8e1f5;
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease;
+  }
+
+  .download-button:not(.is-disabled):hover {
+    background: #f1f5ff !important;
+    border-color: #315efb;
+  }
+
+  .download-button.is-disabled {
+    background: #f1f2f5 !important;
+    color: #a3aab8 !important;
+    border-color: #e2e5eb;
+    opacity: 1;
+    cursor: not-allowed;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  .error-message{
+    padding:12px;
+    background:#fff1f1;
+    color:#ad3d3d;
+    border-radius:8px;
+    font-size:10px;
+    line-height:1.6;
+    margin:14px 0 0;
+  }
+
+  /* 编辑器下方说明 */
+  .editor-notes{
+    display:grid;
+    grid-template-columns:1.2fr 1fr 1fr;
+    gap:13px;
+    margin-top:20px;
+  }
+
+  .side-card{
+    background:white;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:19px;
+  }
+
+  .side-card h3{
+    font:700 15px Manrope;
+    margin:9px 0 17px;
+  }
+
+  .side-card ol{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+  }
+
+  .side-card li{
+    display:grid;
+    grid-template-columns:25px 1fr;
+    column-gap:8px;
+  }
+
+  .side-card li:before{
+    content:counter(list-item,decimal-leading-zero);
+    grid-row:span 2;
+    font-size:9px;
+    color:var(--blue);
+    font-weight:800;
+    padding-top:1px;
+  }
+
+  .side-card li b{
+    font-size:10px;
+  }
+
+  .side-card li span{
+    font-size:9px;
+    color:#8b95a5;
+    line-height:1.5;
+    margin-top:4px;
+  }
+
+  .note-card{
+    background:#fffdf7;
+    border-color:#f1ead8;
+  }
+
+  .note-icon{
+    font-size:17px;
+    color:#bd9347;
+  }
+
+  .note-card h3{
+    margin:7px 0;
+  }
+
+  .note-card p,
+  .privacy-card p{
+    font-size:9px;
+    line-height:1.7;
+    color:#858d9a;
+    margin:0;
+  }
+
+  .privacy-card{
+    display:flex;
+    gap:11px;
+    background:#f4faf7;
+    border-color:#e1f0e8;
+  }
+
+  .privacy-shield{
+    font-size:22px;
+    color:#26966e;
+  }
+
+  .privacy-card b{
+    font-size:10px;
+    display:block;
+    margin-bottom:5px;
+  }
+
+  /* FAQ */
+  .faq{
+    padding:55px 0 0;
+  }
+
+  .faq h2{
+    font:700 23px Manrope;
+    margin:8px 0 19px;
+  }
+
+  .faq-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+
+  .faq-grid article{
+    background:white;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:19px;
+  }
+
+  .faq-grid b{
+    font-size:11px;
+  }
+
+  .faq-grid p{
+    font-size:10px;
+    line-height:1.8;
+    color:var(--muted);
+    margin:8px 0 0;
+  }
+
+  /* 平板及窄屏 */
+  @media(max-width:900px){
+    .editor{
+      grid-template-columns:1fr;
+    }
+
+    .editor-notes{
+      grid-template-columns:1fr 1fr;
+    }
+
+    .privacy-card{
+      grid-column:1/-1;
+    }
+
+    .video-stage video{
+      max-height:55vh;
+    }
+  }
+
+  /* 手机 */
+  @media(max-width:600px){
+    .editor-steps{
+      grid-template-columns:1fr 1fr;
+      gap:7px;
+    }
+
+    .editor-step{
+      padding:9px;
+      font-size:10px;
+    }
+
+    .editor-main,
+    .control-panel{
+      padding:15px;
+    }
+
+    .method-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .method-option{
+      min-height:75px;
+    }
+
+    .editor-notes{
+      grid-template-columns:1fr;
+    }
+
+    .privacy-card{
+      grid-column:auto;
+    }
+
+    .faq-grid{
+      grid-template-columns:1fr;
+    }
+
+    .tool-intro h1{
+      letter-spacing:-1px;
+    }
+
+    .video-stage video{
+      max-height:45vh;
+    }
+  }
 </style>
