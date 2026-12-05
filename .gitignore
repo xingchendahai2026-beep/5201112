@@ -25,3 +25,10 @@ pnpm-debug.log*
 
 # editor settings
 .vscode/
+
+# Local backups and test files
+backup/
+public/test/
+src-¸±±¾/
+*.bak
+*-before-layout.astro
