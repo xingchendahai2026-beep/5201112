@@ -1,0 +1,274 @@
+[
+  {
+    "id": "ai-001",
+    "category": "AI Fundamentals",
+    "title": "Large Language Models",
+    "titleZh": "大语言模型",
+    "content": "LLMs learn complex language patterns from large amounts of training data.",
+    "contentZh": "大语言模型通过大量训练数据学习复杂的语言规律。"
+  },
+  {
+    "id": "ai-002",
+    "category": "AI Fundamentals",
+    "title": "Transformer",
+    "titleZh": "Transformer 架构",
+    "content": "Transformers use attention mechanisms to model relationships between tokens.",
+    "contentZh": "Transformer 使用注意力机制建模不同词元之间的关系。"
+  },
+  {
+    "id": "ai-003",
+    "category": "AI Fundamentals",
+    "title": "Multimodal AI",
+    "titleZh": "多模态人工智能",
+    "content": "Multimodal AI combines information from text, images, audio and other sources.",
+    "contentZh": "多模态 AI 将文本、图像、音频等不同来源的信息结合起来。"
+  },
+  {
+    "id": "ai-004",
+    "category": "AI Fundamentals",
+    "title": "Feature Fusion",
+    "titleZh": "特征级融合",
+    "content": "Extract features from different modalities and combine them into a unified representation.",
+    "contentZh": "分别提取不同模态的特征，并将其融合为统一的表示。"
+  },
+  {
+    "id": "ai-005",
+    "category": "AI Fundamentals",
+    "title": "Decision Fusion",
+    "titleZh": "决策级融合",
+    "content": "Combine predictions from multiple models to produce a final decision.",
+    "contentZh": "综合多个模型的预测结果，形成最终决策。"
+  },
+  {
+    "id": "ai-006",
+    "category": "AI Fundamentals",
+    "title": "AGI",
+    "titleZh": "通用人工智能",
+    "content": "AGI aims to achieve broad intelligence across many different tasks.",
+    "contentZh": "AGI 的目标是在多种不同任务中具备广泛的智能能力。"
+  },
+  {
+    "id": "agent-001",
+    "category": "AI Agents",
+    "title": "What Is an Agent?",
+    "titleZh": "什么是智能体？",
+    "content": "An agent observes its environment, makes decisions and takes actions toward a goal.",
+    "contentZh": "智能体感知环境、做出决策，并采取行动实现目标。"
+  },
+  {
+    "id": "agent-002",
+    "category": "AI Agents",
+    "title": "Agent Architecture",
+    "titleZh": "智能体架构",
+    "content": "An agent can be divided into perception, decision-making and action components.",
+    "contentZh": "智能体可以划分为感知器、决策器和行动器。"
+  },
+  {
+    "id": "ag-001",
+    "category": "AutoGen",
+    "title": "AutoGen Framework",
+    "titleZh": "AutoGen 框架",
+    "content": "AutoGen helps developers build applications with collaborating AI agents.",
+    "contentZh": "AutoGen 帮助开发者构建多个 AI 智能体协作的应用程序。"
+  },
+  {
+    "id": "ag-002",
+    "category": "AutoGen",
+    "title": "Core Layer",
+    "titleZh": "Core 核心层",
+    "content": "AutoGen Core provides an event-driven foundation for agent communication.",
+    "contentZh": "AutoGen Core 为智能体通信提供事件驱动的基础。"
+  },
+  {
+    "id": "ag-003",
+    "category": "AutoGen",
+    "title": "AgentChat",
+    "titleZh": "AgentChat 对话层",
+    "content": "AgentChat provides high-level agents, team collaboration and conversation management.",
+    "contentZh": "AgentChat 提供高级智能体、团队协作和对话管理功能。"
+  },
+  {
+    "id": "ag-004",
+    "category": "AutoGen",
+    "title": "Extensions",
+    "titleZh": "扩展组件",
+    "content": "Extensions provide integrations for model clients, tools and code execution.",
+    "contentZh": "扩展组件提供模型客户端、工具和代码执行等集成功能。"
+  },
+  {
+    "id": "ag-005",
+    "category": "AutoGen",
+    "title": "AutoGen Studio",
+    "titleZh": "AutoGen Studio",
+    "content": "A graphical interface for prototyping and testing multi-agent applications.",
+    "contentZh": "用于快速构建和测试多智能体应用的图形化界面。"
+  },
+  {
+    "id": "ag-006",
+    "category": "AutoGen",
+    "title": "AutoGen Bench",
+    "titleZh": "AutoGen 基准测试",
+    "content": "A benchmarking toolkit for evaluating agent performance.",
+    "contentZh": "用于评估智能体性能的基准测试工具。"
+  },
+  {
+    "id": "ag-007",
+    "category": "AutoGen",
+    "title": "AssistantAgent",
+    "titleZh": "助手智能体",
+    "content": "AssistantAgent uses a model client to respond to messages and perform tasks.",
+    "contentZh": "AssistantAgent 使用模型客户端响应消息并执行任务。"
+  },
+  {
+    "id": "ag-008",
+    "category": "AutoGen",
+    "title": "UserProxyAgent",
+    "titleZh": "用户代理智能体",
+    "content": "UserProxyAgent represents user input within an agent conversation.",
+    "contentZh": "UserProxyAgent 在智能体对话中代表用户输入。"
+  },
+  {
+    "id": "ag-009",
+    "category": "AutoGen",
+    "title": "TextMessage",
+    "titleZh": "文本消息",
+    "content": "TextMessage wraps text content and identifies its sender through the source field.",
+    "contentZh": "TextMessage 封装文本内容，并通过 source 字段标识发送者。"
+  },
+  {
+    "id": "ag-010",
+    "category": "AutoGen",
+    "title": "MultiModalMessage",
+    "titleZh": "多模态消息",
+    "content": "MultiModalMessage can contain both text and image information.",
+    "contentZh": "MultiModalMessage 可以同时包含文本和图像信息。"
+  },
+  {
+    "id": "ag-011",
+    "category": "AutoGen",
+    "title": "on_messages()",
+    "titleZh": "消息处理",
+    "content": "on_messages() receives new messages and returns an agent response.",
+    "contentZh": "on_messages() 接收新消息并返回智能体的响应。"
+  },
+  {
+    "id": "ag-012",
+    "category": "AutoGen",
+    "title": "Streaming Responses",
+    "titleZh": "流式响应",
+    "content": "on_messages_stream() exposes intermediate events and the final response.",
+    "contentZh": "on_messages_stream() 可以展示中间事件和最终响应。"
+  },
+  {
+    "id": "ag-013",
+    "category": "AutoGen",
+    "title": "FunctionTool",
+    "titleZh": "函数工具",
+    "content": "FunctionTool converts a Python function into a tool that an agent can use.",
+    "contentZh": "FunctionTool 将 Python 函数转换为智能体可以调用的工具。"
+  },
+  {
+    "id": "ag-014",
+    "category": "AutoGen",
+    "title": "HTTP Tools",
+    "titleZh": "HTTP 工具",
+    "content": "HTTP tools allow agents to interact with external APIs and services.",
+    "contentZh": "HTTP 工具使智能体能够与外部 API 和服务交互。"
+  },
+  {
+    "id": "ag-015",
+    "category": "AutoGen",
+    "title": "Tool Reflection",
+    "titleZh": "工具结果反思",
+    "content": "reflect_on_tool_use lets the model interpret tool results before responding.",
+    "contentZh": "reflect_on_tool_use 让模型在回复前进一步理解工具返回的结果。"
+  },
+  {
+    "id": "py-001",
+    "category": "Python Async",
+    "title": "async and await",
+    "titleZh": "异步与等待",
+    "content": "Async functions can suspend at await points, allowing other tasks to run.",
+    "contentZh": "异步函数可以在 await 处暂停，让其他任务继续执行。"
+  },
+  {
+    "id": "py-002",
+    "category": "Python Async",
+    "title": "asyncio.gather()",
+    "titleZh": "并发任务收集",
+    "content": "asyncio.gather() runs awaitable tasks concurrently and collects their results.",
+    "contentZh": "asyncio.gather() 并发执行可等待任务并收集结果。"
+  },
+  {
+    "id": "py-003",
+    "category": "Python Async",
+    "title": "asyncio.create_task()",
+    "titleZh": "创建异步任务",
+    "content": "Create a task to schedule a coroutine without immediately waiting for its result.",
+    "contentZh": "创建任务来调度协程，无须立即等待其执行结果。"
+  },
+  {
+    "id": "py-004",
+    "category": "Python Async",
+    "title": "Timeout Control",
+    "titleZh": "超时控制",
+    "content": "asyncio.wait_for() limits how long an awaitable task may take.",
+    "contentZh": "asyncio.wait_for() 可以限制异步任务的等待时间。"
+  },
+  {
+    "id": "py-005",
+    "category": "Python Async",
+    "title": "Event Loop",
+    "titleZh": "事件循环",
+    "content": "The event loop schedules asynchronous tasks and resumes them when ready.",
+    "contentZh": "事件循环负责调度异步任务，并在任务就绪时恢复执行。"
+  },
+  {
+    "id": "ollama-001",
+    "category": "Local LLM",
+    "title": "Ollama",
+    "titleZh": "Ollama",
+    "content": "Ollama simplifies downloading and running large language models locally.",
+    "contentZh": "Ollama 简化了大语言模型的本地下载和运行。"
+  },
+  {
+    "id": "ollama-002",
+    "category": "Local LLM",
+    "title": "Ollama Modelfile",
+    "titleZh": "Ollama 模型配置",
+    "content": "A Modelfile defines the source and configuration of a custom Ollama model.",
+    "contentZh": "Modelfile 用于定义自定义模型的来源和配置。"
+  },
+  {
+    "id": "ollama-003",
+    "category": "Local LLM",
+    "title": "Model Management",
+    "titleZh": "模型管理",
+    "content": "Use ollama list to view models and ollama ps to inspect running models.",
+    "contentZh": "使用 ollama list 查看模型，使用 ollama ps 查看运行中的模型。"
+  },
+  {
+    "id": "ollama-004",
+    "category": "Local LLM",
+    "title": "OpenAI Compatible API",
+    "titleZh": "OpenAI 兼容接口",
+    "content": "Ollama provides an OpenAI-compatible endpoint for supported API operations.",
+    "contentZh": "Ollama 提供兼容 OpenAI 格式的接口，支持部分 API 操作。"
+  },
+  {
+    "id": "ag-016",
+    "category": "Troubleshooting",
+    "title": "Message Role Conflict",
+    "titleZh": "消息角色冲突",
+    "content": "Some model endpoints reject consecutive assistant messages. Check message history and team configuration.",
+    "contentZh": "部分模型接口不接受连续的 assistant 消息，需要检查消息历史和团队配置。"
+  },
+  {
+    "id": "ag-017",
+    "category": "Troubleshooting",
+    "title": "Model Capabilities",
+    "titleZh": "模型能力配置",
+    "content": "Configure model capabilities to match the actual features supported by the local model.",
+    "contentZh": "模型能力配置应与本地模型实际支持的功能保持一致。"
+  }
+]

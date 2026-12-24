@@ -1,0 +1,71 @@
+---
+累计专注秒: 6
+---
+- # AutoGen Studio 本地 Ollama 0.5B 报错总结
+  - ## 1. 错误现象
+    - 运行 run 18 时 WebSocket 建立后启动
+    - 调用 OpenAI 兼容接口时报 400 BadRequestError
+    - 错误信息：Cannot have 2 or more assistant messages at the end of the list.
+    - 最终抛出 RuntimeError，团队运行失败
+  - ## 2. 根本原因
+    - 发送给模型的消息列表末尾出现连续多条 assistant 消息
+    - OpenAI 兼容接口要求 user / assistant 角色严格交替
+    - Ollama 本地小模型对消息角色序列敏感
+    - AutoGen 多 Agent 协作时容易产生连续 assistant 消息
+    - RoundRobinGroupChat 只有一个参与者时，该 Agent 会连续发言
+  - ## 3. 配置问题诊断
+    - ### 3.1 function_calling 错误设为 true
+      - qwen2.5-0.5b:latest 不支持函数调用
+      - 可能生成 tool 角色消息，Ollama 支持有限
+      - 修正：function_calling 改为 false
+    - ### 3.2 strict *alternating* roles 位置可能无效
+      - 原来放在 model_info 内部
+      - 它通常是 OpenAIChatCompletionClient 的构造参数
+      - 版本不支持时会被忽略
+      - 修正：尝试放在 model_client 配置顶层
+    - ### 3.3 团队只有一个参与者
+      - RoundRobinGroupChat 只包含一个 AssistantAgent
+      - 导致连续 assistant 发言
+      - 修正：至少添加一个 UserProxyAgent，形成 user -> assistant 交替
+  - ## 4. 解决方案
+    - ### 4.1 升级 AutoGen
+      - 执行：pip install --upgrade autogen-agentchat autogen-core autogen-ext
+      - 官方修复会处理连续同角色消息
+    - ### 4.2 正确配置 Ollama 模型
+      - base_url: http://localhost:11434/v1
+      - api_key: ollama
+      - model: qwen2.5-0.5b:latest
+      - model *info.function* calling: false
+      - strict *alternating* roles: true（放在 model_client 层级，若版本支持）
+    - ### 4.3 修改团队配置
+      - 添加 UserProxyAgent
+      - human *input* mode: NEVER
+      - max *consecutive* auto_reply: 1
+      - default *auto* reply: Continue.
+      - 作用：在消息历史中插入 user 消息，打破连续 assistant
+    - ### 4.4 限制连续自动回复
+      - 为 Agent 设置 max *consecutive* auto_reply
+      - 减少末尾连续 assistant 消息的概率
+  - ## 5. 修正后配置要点
+    - participants 至少两个：AssistantAgent + UserProxyAgent
+    - model *info.function* calling = false
+    - model *client 层级添加 strict* alternating_roles: true
+    - 保留 TextMentionTermination: TERMINATE
+    - 确保 ollama list 中的模型名称与配置完全一致
+  - ## 6. 验证步骤
+    - 导入新的团队配置
+    - 启动对话，发送简单任务
+    - 观察日志中是否还有 400 错误
+    - 若仍报错：
+      - 升级 AutoGen
+      - 检查模型名称
+      - 检查 Ollama 服务是否可达
+      - 提供新的日志片段进一步排查
+  - ## 7. 关键结论
+    - 核心问题：消息角色必须交替，不能连续 assistant
+    - 本地小模型务必关闭 function_calling
+    - 单 Agent 的 RoundRobinGroupChat 必然导致连续 assistant
+    - 添加 UserProxyAgent 是最直接的修复方法
+- 进行的修改
+  ![进行的修改-1](/images/learning/autogen/447aea6070875bec.png)
+- AutoGen Studio + Ollama 配置与报错排查全记录
