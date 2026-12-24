@@ -32,3 +32,6 @@ public/test/
 src-¸±±¾/
 *.bak
 *-before-layout.astro
+
+# Local note import script
+import-autogen.mjs
