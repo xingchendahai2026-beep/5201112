@@ -1,0 +1,269 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+
+const {
+  title = "Java Notes",
+  currentSlug = "",
+} = Astro.props;
+
+const modules = import.meta.glob(
+  "../content/java-notes/java-se/*.md",
+  { eager: true }
+);
+
+const notes = Object.keys(modules)
+  .sort((a, b) => a.localeCompare(b, "zh-CN"))
+  .map((path) => {
+    const filename = path.split("/").pop() ?? "";
+    const name = filename.replace(/\.md$/i, "");
+
+    const slug = name.match(/^\d+/)?.[0] ?? name;
+
+    return {
+      slug,
+      title: name.replace(/^\d+-/, ""),
+      href: `/java-notes/java-se/${slug}/`,
+    };
+  });
+---
+
+<BaseLayout
+  title={`${title} — 5201112`}
+  description="Java learning notes and technical documentation."
+  active="java"
+>
+  <div class="docs-wrapper">
+
+    <div class="docs-topbar">
+      <a href="/java-notes/" class="docs-home">
+        Java Notes
+      </a>
+
+      <span class="docs-divider">/</span>
+
+      <span>Java SE</span>
+    </div>
+
+    <div class="docs-layout">
+
+      <!-- 左侧章节目录 -->
+      <aside class="docs-sidebar">
+
+        <details class="mobile-directory">
+          <summary>章节目录</summary>
+
+          <nav class="chapter-list">
+            {notes.map((note) => (
+              <a
+                href={note.href}
+                class:list={[
+                  "chapter-link",
+                  { active: currentSlug === note.slug }
+                ]}
+              >
+                <span class="chapter-number">{note.slug}</span>
+                <span>{note.title}</span>
+              </a>
+            ))}
+          </nav>
+        </details>
+
+        <div class="desktop-directory">
+
+          <div class="sidebar-heading">
+            <strong>Java SE</strong>
+            <span>{notes.length}</span>
+          </div>
+
+          <nav class="chapter-list">
+            {notes.map((note) => (
+              <a
+                href={note.href}
+                class:list={[
+                  "chapter-link",
+                  { active: currentSlug === note.slug }
+                ]}
+                aria-current={
+                  currentSlug === note.slug ? "page" : undefined
+                }
+              >
+                <span class="chapter-number">{note.slug}</span>
+                <span>{note.title}</span>
+              </a>
+            ))}
+          </nav>
+
+        </div>
+      </aside>
+
+      <!-- 右侧文章内容 -->
+      <div class="docs-main">
+        <slot />
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-wrapper {
+    padding-top: 24px;
+  }
+
+  .docs-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0 20px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .docs-home {
+    color: var(--blue);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .docs-divider {
+    color: #b8c0ce;
+  }
+
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 30px;
+    align-items: start;
+  }
+
+  .docs-sidebar {
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 125px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 18px 12px;
+    background: #f0f3f8;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .sidebar-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 16px;
+    border-bottom: 1px solid #dce2eb;
+    margin-bottom: 12px;
+  }
+
+  .sidebar-heading strong {
+    font: 800 19px Manrope, sans-serif;
+  }
+
+  .sidebar-heading span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chapter-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #46536a;
+    font-size: 14px;
+    line-height: 1.6;
+    transition: background .2s, color .2s;
+  }
+
+  .chapter-link:hover {
+    background: #e3e9f5;
+    color: var(--blue);
+  }
+
+  .chapter-link.active {
+    background: #dce6ff;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .chapter-number {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #8792a5;
+    font-weight: 700;
+    padding-top: 2px;
+  }
+
+  .chapter-link.active .chapter-number {
+    color: var(--blue);
+  }
+
+  .docs-main {
+    min-width: 0;
+    padding: 26px 30px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .mobile-directory {
+    display: none;
+  }
+
+  @media (max-width: 850px) {
+    .docs-layout {
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .docs-main {
+      padding: 20px;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .docs-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .docs-sidebar {
+      position: static;
+      max-height: none;
+      padding: 12px;
+    }
+
+    .desktop-directory {
+      display: none;
+    }
+
+    .mobile-directory {
+      display: block;
+    }
+
+    .mobile-directory summary {
+      cursor: pointer;
+      font-weight: 700;
+      padding: 5px;
+    }
+
+    .mobile-directory .chapter-list {
+      margin-top: 12px;
+      max-height: 45vh;
+      overflow-y: auto;
+    }
+
+    .docs-main {
+      padding: 16px;
+    }
+  }
+</style>
